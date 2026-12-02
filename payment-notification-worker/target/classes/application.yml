@@ -1,0 +1,15 @@
+server:
+  port: ${PAYMENT_WORKER_PORT:8083}
+
+spring:
+  application:
+    name: payment-notification-worker
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
