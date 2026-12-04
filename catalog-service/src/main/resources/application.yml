@@ -7,6 +7,9 @@ spring:
   threads:
     virtual:
       enabled: true
+  web:
+    resources:
+      static-locations: file:./frontend/,file:../frontend/,classpath:/static/
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:54322/postgres}
     username: ${DB_USERNAME:postgres}

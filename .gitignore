@@ -1,0 +1,17 @@
+# Maven build outputs
+target/
+**/target/
+
+# IDE & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Supabase CLI runtime temp/state
+supabase/.temp/
+supabase/.branches/

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroOpt — Flash-Sale Ticket Booking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>RetroOpt Ticketing</h1>
+        <span class="subtitle">Distributed Flash-Sale &amp; Concurrency Console</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="health-pills">
+        <span id="catalog-health" class="pill pill-muted">Catalog (8081): checking...</span>
+        <span id="booking-health" class="pill pill-muted">Booking (8082): checking...</span>
+      </div>
+
+      <div class="user-switcher">
+        <label for="user-select">Active User:</label>
+        <select id="user-select">
+          <option value="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa">User A (aaaa...aaaa)</option>
+          <option value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb">User B (bbbb...bbbb)</option>
+          <option value="cccccccc-cccc-cccc-cccc-cccccccccccc">User C (cccc...cccc)</option>
+        </select>
+        <button id="btn-random-user" class="btn btn-ghost btn-sm" title="Generate a random User UUID">Randomize</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Events & Shows -->
+    <aside class="panel events-panel">
+      <div class="panel-header">
+        <h2>Events &amp; Shows</h2>
+        <button id="btn-reload-events" class="btn btn-ghost btn-sm">Reload</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="chip active" data-category="">All</button>
+        <button class="chip" data-category="CONCERT">Concert</button>
+        <button class="chip" data-category="TRANSIT">Transit</button>
+      </div>
+
+      <div id="events-list" class="events-list">
+        <p class="muted">Loading events...</p>
+      </div>
+
+      <div class="shows-section">
+        <h3>Shows for Selected Event</h3>
+        <div id="shows-list" class="shows-list">
+          <p class="muted">Select an event above.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Interactive Seat Map -->
+    <section class="panel seatmap-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="show-title">Select a Show</h2>
+          <p id="show-meta" class="muted">Choose an event and show from the left panel.</p>
+        </div>
+        <div class="seatmap-actions">
+          <label class="toggle-label">
+            <input type="checkbox" id="auto-refresh-toggle" checked />
+            Auto-refresh (4s)
+          </label>
+          <button id="btn-refresh-seats" class="btn btn-secondary btn-sm">Refresh Seats</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <span class="stat-label">Total</span>
+          <strong id="stat-total">0</strong>
+        </div>
+        <div class="stat-box available">
+          <span class="stat-label">Available</span>
+          <strong id="stat-available">0</strong>
+        </div>
+        <div class="stat-box locked">
+          <span class="stat-label">Locked</span>
+          <strong id="stat-locked">0</strong>
+        </div>
+        <div class="stat-box booked">
+          <span class="stat-label">Booked</span>
+          <strong id="stat-booked">0</strong>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <div class="legend-items">
+          <span><i class="swatch available"></i> Available</span>
+          <span><i class="swatch selected"></i> Selected</span>
+          <span><i class="swatch locked"></i> Locked (Hold)</span>
+          <span><i class="swatch booked"></i> Booked</span>
+        </div>
+        <label class="toggle-label race-toggle" title="Allow clicking LOCKED seats to trigger and observe HTTP 409 Conflict from backend">
+          <input type="checkbox" id="race-mode-toggle" />
+          Allow clicking locked seats (test 409 conflict)
+        </label>
+      </div>
+
+      <div class="stage-banner">STAGE / COACH FRONT</div>
+
+      <div id="seat-grid" class="seat-grid">
+        <p class="muted">No show selected.</p>
+      </div>
+    </section>
+
+    <!-- RIGHT: Checkout & Live Telemetry -->
+    <aside class="panel checkout-panel">
+      <div class="panel-header">
+        <h2>Checkout &amp; Reservations</h2>
+      </div>
+
+      <div class="checkout-box">
+        <div class="field-row">
+          <label>Selected Seats (<span id="selected-count">0</span> / 10)</label>
+          <button id="btn-clear-selection" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <div id="selected-seats-list" class="selected-seats-list">
+          <p class="muted">Click available seats on the grid to select.</p>
+        </div>
+
+        <div class="total-row">
+          <span>Total Amount</span>
+          <strong id="total-amount">INR 0.00</strong>
+        </div>
+
+        <div class="idempotency-box">
+          <div class="field-row">
+            <label for="idempotency-key">Idempotency-Key</label>
+            <button id="btn-new-key" class="btn btn-ghost btn-sm">New Key</button>
+          </div>
+          <input id="idempotency-key" type="text" readonly />
+        </div>
+
+        <button id="btn-book" class="btn btn-primary btn-block" disabled>
+          Reserve Selected Seats
+        </button>
+      </div>
+
+      <div id="booking-result" class="booking-result hidden"></div>
+
+      <div class="lookup-box">
+        <h3>Lookup Booking by ID</h3>
+        <div class="lookup-row">
+          <input id="lookup-booking-id" type="text" placeholder="Paste booking UUID..." />
+          <button id="btn-lookup" class="btn btn-secondary btn-sm">Fetch</button>
+        </div>
+      </div>
+
+      <div class="console-box">
+        <div class="field-row">
+          <h3>Live API &amp; Concurrency Log</h3>
+          <button id="btn-clear-log" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <div id="api-log" class="api-log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

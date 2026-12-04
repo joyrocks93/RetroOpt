@@ -45,13 +45,22 @@ docker compose up -d
 ```
 
 ### 4. Run Services Locally (`-Xmx512m` RAM Cap)
-Start each service in its own terminal:
+First install the parent POM and shared `common-events` library to your local Maven repo (`~/.m2`):
+```powershell
+.\mvnw.cmd -N install
+.\mvnw.cmd -pl common-events install -DskipTests
+```
+
+Then start each service in its own terminal:
 ```powershell
 .\mvnw.cmd -pl catalog-service spring-boot:run "-Dspring-boot.run.jvmArguments=-Xmx512m"
 .\mvnw.cmd -pl booking-service spring-boot:run "-Dspring-boot.run.jvmArguments=-Xmx512m"
 ```
 
-### 5. Smoke Test Phase 1 Endpoints
+### 5. Open the Interactive Web Frontend
+Once both services are running, open **`http://localhost:8081/`** in your browser to browse events/shows, click seats on the 50-seat flash-sale grid, reserve seats, and test concurrency conflicts across multiple tabs.
+
+### 6. Smoke Test Phase 1 Endpoints (CLI)
 ```powershell
 # List active events
 curl.exe http://localhost:8081/api/v1/events

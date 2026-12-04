@@ -1,7 +1,0 @@
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\api\ApiError.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\domain\BookingStatus.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\domain\SeatStatus.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\event\BookingExpiredEvent.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\event\BookingInitiatedEvent.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\event\PaymentFailedEvent.java
-D:\RetroOpt\common-events\src\main\java\com\retroopt\ticketing\common\event\PaymentSucceededEvent.java
